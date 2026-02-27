@@ -8,11 +8,11 @@ CONCEPT
   Stations may ONLY begin transmission at the START of a slot.
   This halves the vulnerable period from 2·T to 1·T, doubling throughput.
 
-  VULNERABLE PERIOD = 1 × T_frame   (vs 2×T in Pure ALOHA)
+  VULNERABLE PERIOD = 1 x T_frame   (vs 2xT in Pure ALOHA)
 
   THROUGHPUT FORMULA:  S = G · e^(-G)
     Maximum S ≈ 0.368  at  G = 1.0
-    (about 2× better than Pure ALOHA's max of 0.184)
+    (about 2x better than Pure ALOHA's max of 0.184)
 
   COMPARISON SUMMARY
   ┌────────────────┬──────────────────┬────────────────┬──────────────┐
@@ -73,7 +73,7 @@ def simulate():
 
             if state[s] == 'idle':
                 if random.random() < ARRIVAL_P:
-                    # Frame ready → transmit at this slot boundary
+                    # Frame ready -> transmit at this slot boundary
                     state[s] = 'transmitting'
                     want_tx.append(s)
                     attempts += 1
@@ -81,7 +81,7 @@ def simulate():
             elif state[s] == 'backoff':
                 backoff[s] -= 1
                 if backoff[s] == 0:
-                    # Backoff expired → try again at this slot boundary
+                    # Backoff expired -> try again at this slot boundary
                     state[s] = 'transmitting'
                     want_tx.append(s)
                     attempts += 1

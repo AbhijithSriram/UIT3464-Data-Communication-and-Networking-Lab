@@ -4,14 +4,14 @@ HAMMING CODE  -  Single-Error-Correcting (SEC) Code
 
 CONCEPT
 -------
-  Insert parity bits at positions that are powers of 2: 1, 2, 4, 8, 16 …
+  Insert parity bits at positions that are powers of 2: 1, 2, 4, 8, 16 ...
   All other positions hold data bits.
 
   Each parity bit at position p covers every position whose binary
   representation has bit-p set:
-    p=1 (001): covers positions 1, 3, 5, 7, 9, 11 …
-    p=2 (010): covers positions 2, 3, 6, 7, 10, 11 …
-    p=4 (100): covers positions 4, 5, 6, 7, 12, 13 …
+    p=1 (001): covers positions 1, 3, 5, 7, 9, 11 ...
+    p=2 (010): covers positions 2, 3, 6, 7, 10, 11 ...
+    p=4 (100): covers positions 4, 5, 6, 7, 12, 13 ...
 
   Even parity: each parity bit is set so the XOR of all its covered
   positions (including itself) equals 0.
@@ -98,9 +98,9 @@ def hamming_encode(data_bits, verbose=True):
         for pos in covered:
             if pos != p and cw[pos] != '_':
                 xor_val ^= int(cw[pos])
-        cw[p] = str(xor_val)        # even parity → parity bit = XOR of data bits covered
+        cw[p] = str(xor_val)        # even parity -> parity bit = XOR of data bits covered
         if verbose:
-            print(f"  Parity[{p:2d}] covers {covered}, XOR of data = {xor_val}  → set to {cw[p]}")
+            print(f"  Parity[{p:2d}] covers {covered}, XOR of data = {xor_val}  -> set to {cw[p]}")
 
     return ''.join(cw[1:])          # drop the unused index-0 slot
 
@@ -108,9 +108,9 @@ def hamming_encode(data_bits, verbose=True):
 def hamming_decode(received, verbose=True):
     """
     RECEIVER SIDE.
-    Recompute all parity bits; accumulate failing positions → syndrome.
-    syndrome == 0 → no error.
-    syndrome > 0  → flip bit at that position.
+    Recompute all parity bits; accumulate failing positions -> syndrome.
+    syndrome == 0 -> no error.
+    syndrome > 0  -> flip bit at that position.
 
     Returns
     -------
@@ -139,11 +139,11 @@ def hamming_decode(received, verbose=True):
 
     if syndrome == 0:
         if verbose:
-            print(f"  Syndrome = 0  →  NO ERROR")
+            print(f"  Syndrome = 0  ->  NO ERROR")
         return 0, received
     else:
         if verbose:
-            print(f"  Syndrome = {syndrome}  →  error at bit position {syndrome}, flipping it")
+            print(f"  Syndrome = {syndrome}  ->  error at bit position {syndrome}, flipping it")
         corrected      = list(received)
         idx            = syndrome - 1    # convert 1-based position to 0-based index
         corrected[idx] = '1' if corrected[idx] == '0' else '0'
@@ -159,7 +159,7 @@ if __name__ == '__main__':
     print("  HAMMING CODE DEMO")
     print("=" * 58)
 
-    # ── Test 1: Hamming(7,4)  —  4 data bits → 7-bit codeword ──────────────
+    # ── Test 1: Hamming(7,4)  —  4 data bits -> 7-bit codeword ──────────────
     # Classic example: data "1011"
     # Expected codeword: 0101011  (may vary with bit ordering conventions)
     print("\n[Test 1]  Encode data '1011'  (Hamming 7,4)")
@@ -177,7 +177,7 @@ if __name__ == '__main__':
     pos1e, cor1e = hamming_decode(err1)
     print(f"  Match original : {'YES' if cor1e == cw1 else 'NO'}")
 
-    # ── Test 2: Hamming(11,7)  —  7 data bits → 11-bit codeword ────────────
+    # ── Test 2: Hamming(11,7)  —  7 data bits -> 11-bit codeword ────────────
     print("\n[Test 2]  Encode data '1010101'  (Hamming 11,7)")
     cw2 = hamming_encode("1010101")
     print(f"  Final codeword : {cw2}")

@@ -5,11 +5,11 @@ GO-BACK-N ARQ  -  Sliding Window Protocol
 CONCEPT
 -------
   Sender can have up to W = (2^n - 1) unacknowledged frames in flight.
-  (n = number of sequence number bits; e.g. n=3 → seqs 0-7, W_max=7)
+  (n = number of sequence number bits; e.g. n=3 -> seqs 0-7, W_max=7)
 
   RECEIVER:
     Only accepts frames IN ORDER.
-    If frame k is bad/lost, receiver discards frames k+1, k+2, … even
+    If frame k is bad/lost, receiver discards frames k+1, k+2, ... even
     if they arrive intact (no receiver-side buffering for out-of-order).
     Sends NAK(k) back.
 
@@ -19,11 +19,11 @@ CONCEPT
 
   CUMULATIVE ACK: ACK(n) means frames 0..n all received correctly.
 
-  WINDOW CONSTRAINT: window size W ≤ 2^n - 1
+  WINDOW CONSTRAINT: window size W <= 2^n - 1
     (If W = 2^n the receiver can't distinguish a retransmit from a new frame)
 
 CONTROL VARIABLES
-  WINDOW   int    sender window size (≤ 2^SEQ_BITS - 1)
+  WINDOW   int    sender window size (<= 2^SEQ_BITS - 1)
   SEQ_BITS int    bits for sequence numbers (seqs 0 .. 2^SEQ_BITS - 1)
   TIMEOUT  int    slots before timer fires for oldest unACK'd frame
   ERR_POS  list   frame numbers to simulate as "lost/corrupted" for demo
@@ -43,11 +43,11 @@ from collections import OrderedDict
 
 # ─── control variables ────────────────────────────────────────────────────────
 TOTAL_FRAMES = 10       # total data frames to send
-SEQ_BITS     = 3        # 3-bit seq → seqs 0-7
+SEQ_BITS     = 3        # 3-bit seq -> seqs 0-7
 SEQ_COUNT    = 2 ** SEQ_BITS          # 8 distinct sequence numbers
-WINDOW       = SEQ_COUNT - 1          # W_max = 7  (constraint: W ≤ 2^n - 1)
+WINDOW       = SEQ_COUNT - 1          # W_max = 7  (constraint: W <= 2^n - 1)
 TIMEOUT      = 5        # slots before retransmitting from base
-ERR_POS      = {2, 6}  # force errors on these frame indices for demo
+ERR_POS      = {2, 6}  # force errors on FIRST send of these frame indices (cleared after 1 use)
 
 # ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -74,6 +74,7 @@ def simulate():
 
     frame_id   = 0          # logical frame counter (0..TOTAL_FRAMES-1)
     total_tx   = 0          # total transmissions (data frames, incl. retransmits)
+    err_set    = set(ERR_POS)  # mutable copy: errors fire once then are removed
 
     print("=" * 70)
     print(f"  GO-BACK-N ARQ  (window={WINDOW}, seq bits={SEQ_BITS}, seqs 0-{SEQ_COUNT-1})")
@@ -94,7 +95,9 @@ def simulate():
             print(f"{step:>5}  SEND {label}   window={list(window_buf.keys())}  base={seq(base)}")
 
             # ── CHANNEL + RECEIVER ────────────────────────────────────────────
-            corrupted = (frame_id in ERR_POS)
+            corrupted = (frame_id in err_set)
+            if corrupted:
+                err_set.discard(frame_id)   # fire error only once per frame_id
             total_tx += 1
 
             if corrupted:
@@ -105,7 +108,7 @@ def simulate():
                 # Reset next_seq to base so window is refilled from base
                 next_seq   = base
                 window_buf = OrderedDict()
-                frame_id   = received.__len__()   # restart frame_id from last delivered
+                frame_id   = len(received)   # restart frame_id from last delivered
                 break   # exit the fill-window loop; retransmit on next step
             else:
                 if s == expected:
@@ -144,7 +147,7 @@ def simulate():
     print()
     print("  KEY EXAM POINTS:")
     print(f"  - Receiver DISCARDS out-of-order frames (no buffering)")
-    print(f"  - Window size W ≤ 2^n-1  →  here W={WINDOW}, n={SEQ_BITS}")
+    print(f"  - Window size W <= 2^n-1  ->  here W={WINDOW}, n={SEQ_BITS}")
     print(f"  - One error causes retransmission of up to W frames")
 
 

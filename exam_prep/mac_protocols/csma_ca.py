@@ -10,23 +10,23 @@ WHY NOT CSMA/CD?
 CONCEPT  (DCF — Distributed Coordination Function)
 ---------------------------------------------------
   1. SENSE the channel for DIFS (DCF Interframe Space) duration.
-     If channel was busy at ANY point during DIFS → wait until idle + redo.
+     If channel was busy at ANY point during DIFS -> wait until idle + redo.
 
   2. START BACKOFF TIMER (random slots in [0 .. CW-1], CW = Contention Window).
      - Decrement timer only while channel is IDLE.
      - FREEZE timer if channel becomes busy.
      - RESUME when channel becomes idle again (wait DIFS first).
 
-  3. When backoff reaches 0 → TRANSMIT the full frame.
+  3. When backoff reaches 0 -> TRANSMIT the full frame.
 
   4. Receiver waits SIFS (Short IFS, < DIFS) then sends ACK.
      SIFS < DIFS ensures ACK gets priority over new transmissions.
 
-  5. If ACK received → done.
-     If NO ACK (collision assumed) → double CW, redo backoff (BEB).
+  5. If ACK received -> done.
+     If NO ACK (collision assumed) -> double CW, redo backoff (BEB).
 
   OPTIONAL: RTS/CTS exchange before data to solve Hidden Terminal Problem.
-            RTS → CTS → DATA → ACK  (all separated by SIFS)
+            RTS -> CTS -> DATA -> ACK  (all separated by SIFS)
 
 TIMING CONSTANTS  (802.11 proportional, not exact)
   DIFS  = 3 slots   (waits after idle before backoff)
@@ -103,7 +103,7 @@ def simulate():
             # Frame done, send ACK after SIFS
             sending_ack  = True
             ack_end      = clock + SIFS + ACK_SLOTS
-            print(f"{clock:>5}  {'BUSY':^6}  Frame done → waiting SIFS + ACK ({ack_end - clock} slots)")
+            print(f"{clock:>5}  {'BUSY':^6}  Frame done -> waiting SIFS + ACK ({ack_end - clock} slots)")
 
         ch = "BUSY" if channel_busy else "IDLE"
 
@@ -117,11 +117,11 @@ def simulate():
                 if not channel_busy:
                     difs_cnt[s] += 1
                     if difs_cnt[s] >= DIFS:
-                        # Sensed idle for DIFS → start backoff
+                        # Sensed idle for DIFS -> start backoff
                         state[s]    = 'backoff'
                         difs_cnt[s] = 0
                 else:
-                    difs_cnt[s] = 0   # channel went busy → reset DIFS counter
+                    difs_cnt[s] = 0   # channel went busy -> reset DIFS counter
 
             elif state[s] == 'backoff':
                 if channel_busy:
@@ -129,7 +129,7 @@ def simulate():
                 else:
                     timer[s] -= 1
                     if timer[s] <= 0:
-                        want_tx.append(s)   # backoff expired → ready to transmit
+                        want_tx.append(s)   # backoff expired -> ready to transmit
 
             elif state[s] == 'transmitting':
                 # Currently transmitting — handled above
@@ -137,7 +137,7 @@ def simulate():
 
         # ── phase 3: collision or clean transmission ───────────────────────────
         if len(want_tx) > 1 and not channel_busy:
-            # COLLISION: both timers hit 0 at same slot → double CW + retry
+            # COLLISION: both timers hit 0 at same slot -> double CW + retry
             print(f"{clock:>5}  {'BUSY':^6}  COLLISION {want_tx}")
             for s in want_tx:
                 retry[s] += 1

@@ -11,16 +11,16 @@ CONCEPT
   ┌────────────────────────┬──────────────────────┬───────────────────────┐
   │ Property               │ Go-Back-N            │ Selective Repeat      │
   ├────────────────────────┼──────────────────────┼───────────────────────┤
-  │ Sender window          │ W ≤ 2^n - 1          │ W ≤ 2^(n-1)          │
+  │ Sender window          │ W <= 2^n - 1          │ W <= 2^(n-1)          │
   │ Receiver window        │ 1 (no buffering)     │ W (buffers OOO frames)│
   │ On error               │ retransmit W frames  │ retransmit 1 frame    │
   │ Out-of-order frames    │ DISCARDED            │ BUFFERED              │
   │ ACK type               │ Cumulative           │ Individual (per-frame)│
   └────────────────────────┴──────────────────────┴───────────────────────┘
 
-  WINDOW SIZE CONSTRAINT:  W ≤ 2^(n-1)
+  WINDOW SIZE CONSTRAINT:  W <= 2^(n-1)
     (smaller than GBN to prevent ambiguity in the receiver buffer)
-    e.g. n=3 bits → seqs 0-7 → W_max = 4
+    e.g. n=3 bits -> seqs 0-7 -> W_max = 4
 
 CONTROL VARIABLES
   SEQ_BITS  int    bits for sequence numbers
@@ -44,7 +44,7 @@ PROGRAM VARIABLES  (receiver)
 TOTAL_FRAMES = 10
 SEQ_BITS     = 3
 SEQ_COUNT    = 2 ** SEQ_BITS                  # 8  (seqs 0-7)
-WINDOW       = 2 ** (SEQ_BITS - 1)            # 4  (constraint: W ≤ 2^(n-1))
+WINDOW       = 2 ** (SEQ_BITS - 1)            # 4  (constraint: W <= 2^(n-1))
 TIMEOUT_PER  = 6      # per-frame timeout (slots)
 ERR_POS      = {2, 5} # simulate corruption on these frame indices
 
@@ -120,7 +120,7 @@ def simulate():
                             print(f"{'':>5}  --> DELIVERED {delivered[-1]}  total={len(delivered)}")
                             expected = seq(expected + 1)
                     else:
-                        # Out-of-order but within window → buffer it
+                        # Out-of-order but within window -> buffer it
                         rcv_buf[s] = label
                         print(f"{'':>5}  --> BUFFERED  s={s} (out-of-order, expected={expected})  ACK({s})")
                     # Send individual ACK for this frame
@@ -139,7 +139,7 @@ def simulate():
             acked.discard(seq(base))
             base = seq(base + 1)
         if base != old_base:
-            print(f"{'':>5}  SLIDE WINDOW: base {old_base} → {base}")
+            print(f"{'':>5}  SLIDE WINDOW: base {old_base} -> {base}")
 
         # ── TIMERS: decrement; retransmit expired frames ─────────────────────
         for s in list(timers.keys()):
@@ -147,7 +147,7 @@ def simulate():
             if timers[s] <= 0:
                 # Only retransmit if still unACK'd
                 if s in send_buf:
-                    print(f"{step:>5}  TIMEOUT s={s} → retransmit {send_buf[s]}")
+                    print(f"{step:>5}  TIMEOUT s={s} -> retransmit {send_buf[s]}")
                     timers[s] = TIMEOUT_PER
                     total_tx += 1
                     # Simulate no error on retransmit (so we make progress)
@@ -170,7 +170,7 @@ def simulate():
     print()
     print("  KEY EXAM POINTS:")
     print(f"  - Receiver BUFFERS out-of-order frames (unlike GBN)")
-    print(f"  - Window W ≤ 2^(n-1) → here W={WINDOW}, n={SEQ_BITS}")
+    print(f"  - Window W <= 2^(n-1) -> here W={WINDOW}, n={SEQ_BITS}")
     print(f"  - One error retransmits ONLY that one frame (not the whole window)")
     print(f"  - Individual ACK per frame (not cumulative like GBN)")
 

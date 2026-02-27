@@ -13,7 +13,7 @@ CONCEPT
     This prevents the receiver from confusing a retransmit with a new frame.
 
   STATES (sender):
-    SEND_0 → wait for ACK0 → SEND_1 → wait for ACK1 → SEND_0 → …
+    SEND_0 -> wait for ACK0 -> SEND_1 -> wait for ACK1 -> SEND_0 -> ...
 
   EFFICIENCY = T_frame / (T_frame + 2·T_propagation)
     Very poor for long-delay links (satellite, etc.)
@@ -87,13 +87,13 @@ def simulate():
             else:
                 nak_back     = False
                 if next_seq == expected:
-                    # Frame received in order → deliver and send ACK
-                    receiver_msg = f"OK → deliver, ACK{next_seq}"
+                    # Frame received in order -> deliver and send ACK
+                    receiver_msg = f"OK -> deliver, ACK{next_seq}"
                     ack_seq      = next_seq
                     ack_ok       = True
                 else:
                     # Wrong sequence (duplicate retransmit already ACK'd)
-                    receiver_msg = f"Duplicate seq {next_seq} → discard, re-ACK{expected^1}"
+                    receiver_msg = f"Duplicate seq {next_seq} -> discard, re-ACK{expected^1}"
                     ack_seq      = expected ^ 1
                     ack_ok       = False
 
@@ -102,20 +102,20 @@ def simulate():
             # Process ACK/NAK from receiver (in same slot for simplicity)
             if not nak_back and ack_ok:
                 total_ok  += 1
-                expected   = expected ^ 1   # flip: 0→1 or 1→0
+                expected   = expected ^ 1   # flip: 0->1 or 1->0
                 next_seq   = next_seq  ^ 1
                 frame_id  += 1
                 waiting    = False
-                print(f"{'':>5}  {'ACK received → ready for next':^28}")
+                print(f"{'':>5}  {'ACK received -> ready for next':^28}")
             elif nak_back:
-                print(f"{'':>5}  {'NAK → will retransmit':^28}")
+                print(f"{'':>5}  {'NAK -> will retransmit':^28}")
                 waiting = True
 
         else:
             # ── Sender: waiting but NAK came or timeout ──────────────────────
             timer -= 1
             if timer <= 0:
-                sender_msg = f"TIMEOUT → retransmit {sent_frame}"
+                sender_msg = f"TIMEOUT -> retransmit {sent_frame}"
                 waiting    = False   # retransmit on next slot
                 print(f"{slot:>5}  {sender_msg}")
 

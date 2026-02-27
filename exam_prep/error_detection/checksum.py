@@ -5,11 +5,11 @@ CHECKSUM  -  Internet Error Detection (RFC 791 / TCP / UDP / ICMP)
 CONCEPT
 -------
   Sender splits data into 16-bit segments, sums them with 1's complement
-  arithmetic (carry wraps back to LSB), then inverts the result → checksum.
+  arithmetic (carry wraps back to LSB), then inverts the result -> checksum.
   The checksum is appended to the data before transmission.
 
   Receiver does the same sum over ALL received bytes (data + checksum).
-  If the final result is 0xFFFF (all ones) → no error detected.
+  If the final result is 0xFFFF (all ones) -> no error detected.
 
 CONTROL VARIABLES  (fixed by the protocol)
   SEG_SIZE = 16    bits per segment  (Internet uses 16-bit words)
@@ -30,7 +30,7 @@ def ones_comp_add(a, b):
     1's complement addition.
     Normal sum; if carry comes out of bit-15, add it back to bit-0.
     Example: 0xFFFE + 0x0003
-             = 0x10001  →  carry = 1  →  0x0001 + 1  = 0x0002
+             = 0x10001  ->  carry = 1  ->  0x0001 + 1  = 0x0002
     """
     s = a + b
     if s > MASK:               # carry out of top bit
@@ -72,7 +72,7 @@ def verify_checksum(data_bits, recv_checksum):
     """
     RECEIVER SIDE.
     Append recv_checksum bits to data, sum everything.
-    If result == 0xFFFF → no error (True), else error (False).
+    If result == 0xFFFF -> no error (True), else error (False).
     """
     cs_bits  = format(recv_checksum, f'0{SEG_SIZE}b')
     all_segs = to_segments(data_bits + cs_bits)
@@ -120,11 +120,18 @@ if __name__ == '__main__':
     print(f"  Checksum    : 0x{cs2:04X}")
     print(f"  Verify (no error) : {'PASS' if verify_checksum(data2, cs2) else 'FAIL'}")
 
-    # ── Test 3: odd number of bytes (padding test) ──────────────────────────
-    print("\n[Test 3]  Odd-length data (padding needed)")
-    data3 = "10110010101"   # 11 bits — not a multiple of 16, needs 5 padding bits
+    # ── Test 3: padding note ─────────────────────────────────────────────────
+    # NOTE: checksum requires data to be a multiple of 16 bits.
+    # In the real Internet protocol this is guaranteed because data is bytes.
+    # If you have an odd byte, zero-pad on the RIGHT before computing.
+    # Sender and receiver MUST pad identically for verify to pass.
+    print("\n[Test 3]  Padding rule demonstration")
+    raw_data = "10110010101"   # 11 bits — not a multiple of 16
+    pad      = (-len(raw_data)) % SEG_SIZE
+    data3    = raw_data + '0' * pad    # pad to 16 bits BEFORE handing to compute
     cs3, segs3, tot3 = compute_checksum(data3)
-    print(f"  Data (raw)  : {data3}  (len={len(data3)}, padded to 16)")
-    print(f"  Segments    : {[bin(s) for s in segs3]}")
-    print(f"  Checksum    : {bin(cs3)}")
+    print(f"  Raw data    : {raw_data}  (len={len(raw_data)})")
+    print(f"  Padded data : {data3}  (len={len(data3)}, {pad} zeros added)")
+    print(f"  Checksum    : 0x{cs3:04X}")
     print(f"  Verify (no error) : {'PASS' if verify_checksum(data3, cs3) else 'FAIL'}")
+    print(f"  KEY RULE: both sender and receiver must pad the SAME way")

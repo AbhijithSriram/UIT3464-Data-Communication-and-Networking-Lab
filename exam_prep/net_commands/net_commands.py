@@ -10,7 +10,7 @@ TOOLS COVERED:
   1.  ip          - show IP addresses and routing table
   2.  ifconfig    - show/set network interface configuration
   3.  ethtool     - query/set Ethernet adapter settings
-  4.  nslookup    - DNS name → IP resolution (non-interactive)
+  4.  nslookup    - DNS name -> IP resolution (non-interactive)
   5.  tcpdump     - capture and display network packets
   6.  nmap        - scan hosts and open ports on a network
   7.  netstat     - show active connections, ports, routes
@@ -104,7 +104,7 @@ def cmd_ethtool(args):
 
 def cmd_nslookup(args):
     """
-    nslookup  -  query DNS for a hostname → IP (or IP → hostname).
+    nslookup  -  query DNS for a hostname -> IP (or IP -> hostname).
     Available on both Windows and Linux.
     Python fallback: socket.gethostbyname()
     """
@@ -121,7 +121,7 @@ def cmd_nslookup(args):
             ip = r[4][0]
             if ip not in seen:
                 seen.add(ip)
-                print(f"    {host} → {ip}")
+                print(f"    {host} -> {ip}")
     except socket.gaierror as e:
         print(f"    DNS error: {e}")
 
@@ -197,7 +197,7 @@ def cmd_nc(args):
     host = args[0]
     port = int(args[1])
 
-    print(f"  Attempting TCP connect to {host}:{port} …")
+    print(f"  Attempting TCP connect to {host}:{port} ...")
     try:
         s = socket.create_connection((host, port), timeout=5)
         print(f"  Connected! Local addr: {s.getsockname()}")
@@ -269,7 +269,7 @@ def cmd_traceroute(args):
     How it works:
       Sends packets with increasing TTL (Time-To-Live).
       Each router decrements TTL; when TTL=0 it sends back ICMP
-      "Time Exceeded" → that router's address is revealed.
+      "Time Exceeded" -> that router's address is revealed.
     """
     print("=== traceroute ===")
     host = args[0] if args else "google.com"

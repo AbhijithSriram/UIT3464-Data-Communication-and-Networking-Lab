@@ -8,14 +8,14 @@ CONCEPT
   Divide by a generator polynomial using modulo-2 (XOR) arithmetic.
   The remainder is the CRC (also called FCS - Frame Check Sequence).
 
-  Sender appends CRC to data → transmits the "codeword".
+  Sender appends CRC to data -> transmits the "codeword".
   Receiver divides the whole codeword by the same generator.
-  If remainder == 0 → no error.
+  If remainder == 0 -> no error.
 
   Key rule: in modulo-2 division there is NO borrow/carry — only XOR.
 
 CONTROL VARIABLES  (set by standard / protocol)
-  generator - str   the divisor polynomial in binary (e.g. "10011" = x⁴+x+1)
+  generator - str   the divisor polynomial in binary (e.g. "10011" = x^4+x+1)
                     CRC-8: "100000111", CRC-16: 17 bits, CRC-32: 33 bits
 
 PROGRAM VARIABLES  (change during execution)
@@ -43,7 +43,7 @@ def xor_div(dividend, divisor):
     for i in range(len(dividend) - dlen + 1):
         if result[i] == '1':          # only XOR when top bit is 1
             for j in range(dlen):
-                # XOR: same bits → 0, different bits → 1
+                # XOR: same bits -> 0, different bits -> 1
                 result[i+j] = '0' if result[i+j] == divisor[j] else '1'
 
     # The last (dlen-1) bits are the remainder
@@ -54,8 +54,8 @@ def crc_encode(data, generator):
     """
     SENDER SIDE.
     1. Append (len(generator)-1) zeros to data.
-    2. XOR-divide by generator → get remainder (CRC).
-    3. Replace the appended zeros with the CRC → codeword.
+    2. XOR-divide by generator -> get remainder (CRC).
+    3. Replace the appended zeros with the CRC -> codeword.
 
     Returns: (crc_bits, codeword)
     """
@@ -78,8 +78,8 @@ def crc_verify(codeword, generator):
     """
     RECEIVER SIDE.
     Divide the received codeword by generator.
-    Remainder == all zeros → no error (return True).
-    Remainder != 0         → error detected (return False).
+    Remainder == all zeros -> no error (return True).
+    Remainder != 0         -> error detected (return False).
     """
     remainder = xor_div(codeword, generator)
     no_error  = remainder == '0' * (len(generator) - 1)
@@ -93,11 +93,11 @@ if __name__ == '__main__':
     print("=" * 58)
 
     # ── Test 1: classic textbook example ────────────────────────────────────
-    # Generator x⁴+x+1 = 10011 (standard example in Forouzan / Tanenbaum)
+    # Generator x^4+x+1 = 10011 (standard example in Forouzan / Tanenbaum)
     # Data: 1101011011
-    # Expected CRC: 1110  →  codeword: 11010110111110
+    # Expected CRC: 1110  ->  codeword: 11010110111110
     print("\n[Test 1]  Standard textbook example")
-    print("  (Generator: x⁴+x+1 = 10011, Data: 1101011011)")
+    print("  (Generator: x^4+x+1 = 10011, Data: 1101011011)")
     data1      = "1101011011"
     generator1 = "10011"
     crc1, cw1  = crc_encode(data1, generator1)

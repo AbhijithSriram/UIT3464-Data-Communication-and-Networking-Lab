@@ -5,10 +5,10 @@ PURE ALOHA  -  MAC Protocol Simulation
 CONCEPT
 -------
   Stations transmit a frame WHENEVER they have data (no sensing, no timing).
-  Two transmissions overlap in time → COLLISION → both frames destroyed.
+  Two transmissions overlap in time -> COLLISION -> both frames destroyed.
   After collision: wait a RANDOM backoff time, then retransmit.
 
-  VULNERABLE PERIOD = 2 × T_frame
+  VULNERABLE PERIOD = 2 x T_frame
     (a new frame starting up to T_frame BEFORE or AFTER ours can collide)
 
   THROUGHPUT FORMULA:  S = G · e^(-2G)
@@ -112,7 +112,7 @@ def simulate():
         print(f"{clock:>5}  {str(want_tx):^25}  {event}")
 
     # 3. Summary ------------------------------------------------------------
-    offered_load = ARRIVAL_P * N_STATIONS           # G ≈ N × P
+    offered_load = ARRIVAL_P * N_STATIONS           # G ≈ N x P
     throughput   = successes / SIM_SLOTS            # S = successful / total slots
     import math
     theoretical  = offered_load * math.e ** (-2 * offered_load)
